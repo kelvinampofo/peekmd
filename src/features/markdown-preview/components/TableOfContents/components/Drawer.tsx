@@ -70,6 +70,7 @@ export default function Drawer({
   return (
     <div
       className="table-of-contents-drawer"
+      data-gesture-control=""
       data-dragging={isDragging || undefined}
       data-open={isOpen || undefined}
       data-pointer-focus={isPointerFocus || undefined}
@@ -81,7 +82,6 @@ export default function Drawer({
         aria-expanded={isOpen}
         aria-label={isOpen ? "Close table of contents" : "Open table of contents"}
         className="table-of-contents-handle"
-        data-gesture-control=""
         data-hint-dismissed={hasInteracted || isOpen || isDragging || undefined}
         {...handleProps}
         onPointerDownCapture={dismissHint}

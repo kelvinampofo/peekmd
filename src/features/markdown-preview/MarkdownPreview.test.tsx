@@ -186,6 +186,29 @@ describe("MarkdownPreview", { tags: "integration" }, () => {
 
       expect(scroller.scrollTop, "clearing scrolls the document to the top").toBe(endPosition);
     });
+
+    it("keeps the preview when a swipe starts on the open drawer's blank space", async () => {
+      await page.viewport(390, 844);
+      const screen = await render(<MarkdownPreview />);
+      const sections = Array.from(
+        { length: 3 },
+        (_section, index) => `## Section ${index}\n\n${"Paragraph text. ".repeat(200)}`,
+      );
+
+      await selectFile(screen, markdownFile("long.md", sections.join("\n\n")));
+      const scroller = documentWindow(screen);
+      scroller.scrollTo({ top: scroller.scrollHeight, behavior: "instant" });
+
+      await screen.getByRole("button", { name: "Open table of contents" }).click();
+      const surface = screen.container.querySelector(".table-of-contents-surface");
+
+      if (!surface) throw new Error("Drawer surface not rendered");
+
+      surface.dispatchEvent(touchEvent("touchstart", [700]));
+      surface.dispatchEvent(touchEvent("touchmove", [400]));
+
+      expect(scroller.hasAttribute("data-clear-pulling")).toBe(false);
+    });
   });
 
   describe("actions at the end of a document", () => {

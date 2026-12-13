@@ -66,7 +66,6 @@ export default function TableOfContents({
         className="table-of-contents"
         id={navigationId}
         aria-label="Table of contents"
-        data-gesture-control={drawer.isOpen ? "" : undefined}
         {...drawer.navigationProps}
       >
         <ol className="table-of-contents__list">
