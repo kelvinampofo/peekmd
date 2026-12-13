@@ -107,6 +107,14 @@ describe("Article", () => {
     expect(document.querySelector(hrefs[2] ?? "")?.textContent).toBe("A-2");
   });
 
+  it("leaves headings without text out of the table of contents", async () => {
+    await render(<Preview source={"# Start\n\n#\n\n##   \n\n## End"} />);
+
+    const links = Array.from(document.querySelectorAll(".table-of-contents__link"));
+
+    expect(links.map((link) => link.textContent)).toEqual(["Start", "End"]);
+  });
+
   it("omits the table of contents when there are no headings", async () => {
     const screen = await render(<Preview source="Just a paragraph." />);
 

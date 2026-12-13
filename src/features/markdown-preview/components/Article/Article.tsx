@@ -21,7 +21,7 @@ export default function Article({ document, scrollContainerRef }: ArticleProps) 
   const headings = useMemo(
     () =>
       collectMarkdownHeadings(document).flatMap((heading) =>
-        isHeadingLevel(heading.level)
+        isHeadingLevel(heading.level) && heading.text.trim() !== ""
           ? [{ id: heading.id, text: heading.text, level: heading.level }]
           : [],
       ),
