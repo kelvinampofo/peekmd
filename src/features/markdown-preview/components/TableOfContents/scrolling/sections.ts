@@ -27,8 +27,6 @@ export function collectSections(
   );
 
   return headings.flatMap(({ id }) => {
-    if (!id) return [];
-
     const heading = targets.get(id);
     const navigationItem = navigationItems.get(id);
 

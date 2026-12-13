@@ -1,7 +1,7 @@
 import { collectMarkdownHeadings } from "@tanstack/markdown/extensions/headings";
 import type { MarkdownDocument } from "@tanstack/markdown";
 import { Markdown } from "@tanstack/markdown/react";
-import { useMemo, useRef, type RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import TableOfContents from "../TableOfContents/TableOfContents";
 import type { Heading } from "../TableOfContents/types/heading";
 
@@ -18,14 +18,10 @@ function isHeadingLevel(level: number): level is Heading["level"] {
 
 export default function Article({ document, scrollContainerRef }: ArticleProps) {
   const articleRef = useRef<HTMLElement>(null);
-  const headings = useMemo(
-    () =>
-      collectMarkdownHeadings(document).flatMap((heading) =>
-        isHeadingLevel(heading.level) && heading.text.trim() !== ""
-          ? [{ id: heading.id, text: heading.text, level: heading.level }]
-          : [],
-      ),
-    [document],
+  const headings = collectMarkdownHeadings(document).flatMap((heading) =>
+    isHeadingLevel(heading.level) && heading.text.trim() !== ""
+      ? [{ id: heading.id, text: heading.text, level: heading.level }]
+      : [],
   );
 
   return (
