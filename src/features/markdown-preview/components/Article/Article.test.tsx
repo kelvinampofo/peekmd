@@ -97,6 +97,16 @@ describe("Article", () => {
     expect(document.getElementById("release-notes-2")).not.toBeNull();
   });
 
+  it("links a heading whose text matches a duplicate's generated ID to itself", async () => {
+    await render(<Preview source={"# A\n\n# A\n\n# A-2"} />);
+
+    const links = Array.from(document.querySelectorAll(".table-of-contents__link"));
+    const hrefs = links.map((link) => link.getAttribute("href"));
+
+    expect(new Set(hrefs).size).toBe(3);
+    expect(document.querySelector(hrefs[2] ?? "")?.textContent).toBe("A-2");
+  });
+
   it("omits the table of contents when there are no headings", async () => {
     const screen = await render(<Preview source="Just a paragraph." />);
 
