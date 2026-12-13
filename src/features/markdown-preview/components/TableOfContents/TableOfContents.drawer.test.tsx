@@ -317,6 +317,17 @@ describe("TableOfContents drawer", () => {
     await expect.element(handle).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("moves focus to the followed heading after keyboard navigation", async () => {
+    const screen = await render(<Fixture />);
+    await openPanel(screen);
+    const heading = screen.getByRole("heading", { name: "Details" });
+
+    screen.getByRole("link", { name: "Details" }).element().focus();
+    await userEvent.keyboard("{Enter}");
+
+    await expect.element(heading).toHaveFocus();
+  });
+
   it("follows the pending heading when closing switches to the desktop layout", async () => {
     const onNavigate = vi.fn();
     const screen = await render(<Fixture onNavigate={onNavigate} />);

@@ -123,6 +123,11 @@ export function useDrawer({
     setDrawer({ phase: "closed" });
     onNavigate?.(targetId);
     window.location.assign(`#${targetId}`);
+
+    // the drawer returns focus to its handle, so move it on to the followed heading
+    const target = document.getElementById(targetId);
+    target?.setAttribute("tabindex", "-1");
+    target?.focus({ preventScroll: true });
   };
 
   const startGesture = (event: PointerEvent<HTMLElement>, source: GestureSource) => {
