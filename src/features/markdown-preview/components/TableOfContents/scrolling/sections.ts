@@ -11,8 +11,12 @@ export function collectSections(
   drawer: Element,
   headings: readonly Heading[],
 ): readonly SectionTarget[] {
+  // reversed so the first element per id wins, matching fragment navigation
   const targets = new Map(
-    Array.from(content.querySelectorAll("[id]"), (element) => [element.id, element]),
+    Array.from(
+      content.querySelectorAll("[id]"),
+      (element) => [element.id, element] as const,
+    ).reverse(),
   );
 
   const navigationItems = new Map(
