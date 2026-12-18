@@ -14,7 +14,7 @@
     "lint": "oxlint",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "verify": "npm run fmt:check && npm run lint && npm test && npm run build",
+    "verify": "npm run fmt:check && npm run lint && npm test && npm run build && node --test tests/preview.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
