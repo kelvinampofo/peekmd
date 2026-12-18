@@ -31,3 +31,7 @@ jobs:
 
       - name: Verify
         run: npm run verify
+
+      # the CLI embeds the viewer built by npm run verify
+      - name: Test the CLI and viewer together
+        run: go test .
