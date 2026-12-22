@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -16,18 +17,39 @@ var site embed.FS
 
 func serve(source []byte, open func(string) error, timeout time.Duration) error {
 	token := rand.Text()
-	delivered := make(chan struct{}, 1)
-	handler, err := previewHandler(source, token, delivered)
+	delivered := make(chan struct{})
+	deliver := sync.OnceFunc(func() { close(delivered) })
+
+	assets, err := fs.Sub(site, "dist")
 	if err != nil {
 		return err
 	}
+
+	mux := http.NewServeMux()
+	files := http.FileServerFS(assets)
+	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		files.ServeHTTP(w, r)
+	})
+
+	mux.HandleFunc("GET /"+token, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-store")
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+
+		if _, err := w.Write(source); err != nil || r.Method == "HEAD" {
+			return
+		}
+
+		deliver()
+	})
 
 	listener, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		return err
 	}
 
-	server := http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second}
+	server := http.Server{Handler: mux, ReadHeaderTimeout: 5 * time.Second}
 	defer server.Close()
 
 	failed := make(chan error, 1)
@@ -48,36 +70,4 @@ func serve(source []byte, open func(string) error, timeout time.Duration) error 
 		time.Sleep(2 * time.Second)
 		return nil
 	}
-}
-
-func previewHandler(source []byte, token string, delivered chan<- struct{}) (http.Handler, error) {
-	assets, err := fs.Sub(site, "dist")
-	if err != nil {
-		return nil, err
-	}
-
-	mux := http.NewServeMux()
-	files := http.FileServerFS(assets)
-	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Referrer-Policy", "no-referrer")
-		files.ServeHTTP(w, r)
-	})
-
-	mux.HandleFunc("GET /"+token, func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-		w.Header().Set("X-Content-Type-Options", "nosniff")
-
-		if _, err := w.Write(source); err != nil || r.Method == "HEAD" {
-			return
-		}
-
-		// retries must not block once delivery has been signalled
-		select {
-		case delivered <- struct{}{}:
-		default:
-		}
-	})
-
-	return mux, nil
 }

@@ -31,10 +31,6 @@ export async function readPreview(hash: string) {
 }
 
 export async function decodeMarkdown(payload: string) {
-  if (!/^[A-Za-z0-9_-]+$/.test(payload)) {
-    throw new Error("Invalid base64url");
-  }
-
   const binary = atob(payload.replaceAll("-", "+").replaceAll("_", "/"));
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
 

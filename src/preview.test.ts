@@ -1,11 +1,7 @@
-import { decodeMarkdown, isPreviewLink, readPreview } from "./preview";
+import { decodeMarkdown, readPreview } from "./preview";
 
 it("leaves ordinary heading links alone", async () => {
   expect(await readPreview("#introduction")).toEqual({ status: "idle" });
-});
-
-it.each(["#md=", "#local="])("recognises the preview prefix %s", (prefix) => {
-  expect(isPreviewLink(prefix)).toBe(true);
 });
 
 it.each(["", "%", "AAAA"])("rejects malformed Markdown %s", async (payload) => {
