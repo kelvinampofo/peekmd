@@ -18,8 +18,12 @@ type FileReadState =
   | { status: "loaded"; document: MarkdownDocument }
   | { status: "error"; message: string };
 
-export default function MarkdownPreview() {
-  const [fileReadState, setFileReadState] = useState<FileReadState>({ status: "idle" });
+export default function MarkdownPreview({
+  initialState = { status: "idle" },
+}: {
+  initialState?: FileReadState;
+}) {
+  const [fileReadState, setFileReadState] = useState<FileReadState>(initialState);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const fileReadVersion = useRef(0);
